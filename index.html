@@ -1,5 +1,9 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Allen Chen — HW4 Cloth Simulation</title>
 		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=default'></script>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 		<style>
@@ -9,7 +13,8 @@
 
 			.container {
 				margin: 0 auto;
-				padding: 60px 20%;
+				max-width: 1020px;
+				padding: 48px 24px;
 			}
 
 			figure {
@@ -18,66 +23,64 @@
 
 			img {
 				display: inline-block;
+				max-width: 100%;
+				height: auto;
 			}
 
 			body {
 				font-family: 'Inter', sans-serif;
 			}
-		</style>
+
+            body { line-height: 1.65; color: #222; }
+            figure { margin: 28px 0; }
+            figcaption { text-align: left; margin-top: 8px; }
+            h3 { margin-top: 28px; }
+            @media print {
+                .container { max-width: none; padding: 0; }
+                figure { break-inside: avoid; }
+                h2, h3 { break-after: avoid; }
+                figure img { max-height: 6.8in; width: auto; }
+            }
+        </style>
 	</head>
 	<body>
 		<div class="container">
 		<h1>CS184/284A Fall 2026 Homework 4 Write-Up</h1>
-		<div style="text-align: center;">Names: </div>
+		<div style="text-align: center;">Names: Allen Chen</div>
 
 		<br>
 
-		Link to webpage: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
+		Link to webpage: <a href="https://cal-cs184-student.github.io/hw4-allen-c-writeup/">cal-cs184-student.github.io/hw4-allen-c-writeup/</a>
 
 		<br>
 
-		Link to GitHub repository: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
+		Link to write-up repository: <a href="https://github.com/cal-cs184-student/hw4-allen-c-writeup">hw4-allen-c-writeup</a>
 
-		<figure>
-			<img src="assets/clothsim.png" alt="Cloth draped over sphere" style="width:70%"/>
-			<figcaption>You can add images with captions!</figcaption>
-		</figure>
+        <h2>Overview</h2>
+        <p>This report currently covers Part 1 of the cloth simulator: representing a sheet of cloth as a grid of point masses connected by springs. The implementation creates the geometry, records pinned masses, and adds structural, shearing, and bending connections. These connections provide the foundation for the forces and motion implemented in later parts. A useful observation from the wireframe views is that different spring types can overlap visually: bending springs span two grid intervals, but lie along the same lines as structural springs in the initial flat cloth.</p>
 
-		<!--
-		We've already added one heading per part, to make your write-up as navigable when grading. Please fit your write-up within these sections!
-		-->
+        <h2>Part 1: Masses and springs</h2>
+        <h3>Approach and implementation</h3>
+        <p>In <code>Cloth::buildGrid</code>, I first create all point masses in row-major order, with the column index changing fastest. A grid location (x, y) maps to index <code>y * num_width_points + x</code>. Dividing the cloth width and height by one less than their respective point counts places the first and last masses exactly at the boundaries and spaces the interior masses evenly.</p>
+        <p>For horizontal cloth, the masses lie in the xz-plane at a fixed y-coordinate of 1. For vertical cloth, they lie in the xy-plane with an independent random z-offset between −0.001 and 0.001. Each mass is marked pinned if its grid coordinates occur in the scene’s pinned list. Its initial, current, and previous positions are initialized together by the point-mass constructor.</p>
+        <p>After creating the masses, I add springs in a second pass. Structural springs connect each mass to its immediate left and upper neighbors. Shearing springs connect it to the upper-left and upper-right neighbors. Bending springs connect it to neighbors two positions to the left and two positions above. Each spring stores its type, pointers to its endpoints, and the initial distance between them as its rest length.</p>
+        <p>The main implementation concerns were boundary indexing and pointer validity. Neighbor checks prevent connections from wrapping between rows or leaving the grid, and considering only these directions avoids duplicate springs. Creating the complete mass vector before the springs ensures that vector growth cannot invalidate the endpoint pointers. Checks on rectangular and narrow grids verified mass positions, pinning, spring counts, endpoint connectivity, and rest lengths; the project also built successfully.</p>
 
-		<h2>Overview</h2>
-		Give a high-level overview of what you implemented in this homework. Think about what you've built as a whole. Share your thoughts on what interesting things you've learned from completing the homework.
+        <h3>Wireframe results</h3>
+        <p>The following screenshots use <code>scene/pinned2.json</code> in Wireframe mode. This scene contains a 1 × 1 horizontal cloth with 50 × 50 point masses and pinned indices (0, 0) and (49, 0). The resulting grid has 2,500 masses, 4,900 structural springs, 4,802 shearing springs, and 4,800 bending springs. The camera angle is held consistent across the three views. At this stage the cloth remains in its initial flat configuration.</p>
 
-		<h2>Part 1: Masses and springs</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-		<p>Here is an example 2x2 gridlike structure using an HTML table. Each <b>tr</b> is a row and each <b>td</b> is a column in that row. You might find this useful for framing and showing your result images in an organized fashion.</p>
-		<div style="display: flex; flex-direction: column; align-items: center;">
-			<table style="width: 100%; text-align: center; border-collapse: collapse;">
-			  <tr>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-			  </tr>
-			  <tr>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-			  </tr>
-			</table>
-		</div>
+        <figure>
+            <a href="assets/part1/without%20shearing.png"><img src="assets/part1/without%20shearing.png" alt="Flat cloth with structural and bending springs enabled and shearing disabled, showing a regular rectangular grid."></a>
+            <figcaption><strong>Without shearing constraints:</strong> Structural and bending springs are enabled. The cloth forms a regular grid with no diagonal braces. Bending springs connect masses two intervals apart and overlap the structural lines in this flat configuration.</figcaption>
+        </figure>
+        <figure>
+            <a href="assets/part1/only%20shearing.png"><img src="assets/part1/only%20shearing.png" alt="Flat cloth with only shearing springs enabled, showing crossing diagonal lines and stepped edges."></a>
+            <figcaption><strong>Only shearing constraints:</strong> Structural and bending springs are disabled. The two diagonal connections across each cell form a crossing lattice. Without the structural boundary segments, the outline appears stepped. Crossings at cell centers are intersections of spring lines, not additional point masses.</figcaption>
+        </figure>
+        <figure>
+            <a href="assets/part1/all%20constraints.png"><img src="assets/part1/all%20constraints.png" alt="Flat cloth with all three spring types enabled, showing the rectangular grid together with diagonal cross braces."></a>
+            <figcaption><strong>All constraints:</strong> Structural, shearing, and bending springs are enabled. The grid and diagonal braces appear together, producing a denser wireframe. Comparing this view with the previous two shows that toggling spring types reveals the expected connections without changing the mass positions.</figcaption>
+        </figure>
 
 		<h2>Part 2: Simulation via numerical integration</h2>
 		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
@@ -93,17 +96,9 @@
 
 		<h2>(Optional) Part 6: Extra Credit - Additional cloth simulation features!</h2>
 		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-		
-		<h2>Additional Notes (please remove)</h2>
-		<ul>
-			<li>You can also add code if you'd like as so: <code>code code code</code></li>
-			<li>If you'd like to add math equations, 
-				<ul>
-					<li>You can write inline equations like so: \( a^2 + b^2 = c^2 \)</li>
-					<li>You can write display equations like so: \[ a^2 + b^2 = c^2 \]</li>
-				</ul>
-			</li>
-		</ul>
+
+        <h2>Acknowledgment of AI assistance</h2>
+        <p>I used OpenAI Codex to generate the Part 1 implementation of <code>Cloth::buildGrid</code>, run build and grid-validation checks, help interpret the spring-toggle screenshots, and draft and format this Part 1 write-up. I captured the screenshots included above.</p>
 		</div>
 	</body>
 </html>
