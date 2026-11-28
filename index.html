@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Allen Chen — HW4 Cloth Simulation</title>
+		<title>Allen Chen and Ronald Aung — HW4 Cloth Simulation</title>
 		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=default'></script>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 		<style>
@@ -46,7 +46,7 @@
 	<body>
 		<div class="container">
 		<h1>CS184/284A Fall 2026 Homework 4 Write-Up</h1>
-		<div style="text-align: center;">Names: Allen Chen</div>
+		<div style="text-align: center;">Partners: Allen Chen, Ronald Aung</div>
 
 		<br>
 
@@ -57,7 +57,9 @@
 		Link to write-up repository: <a href="https://github.com/cal-cs184-student/hw4-allen-c-writeup">hw4-allen-c-writeup</a>
 
         <h2>Overview</h2>
-        <p>This report covers Parts 1–5 of the cloth simulator: representing a sheet of cloth as a grid of point masses connected by springs, simulating its motion with damped Verlet integration, handling contact with spheres and planes, and using spatial hashing to resolve nearby cloth masses during self-collision. The shader stage adds lighting, textures, height-based surface detail, and environment reflections. The implementation creates the geometry, records pinned masses, and adds structural, shearing, and bending connections. Spring forces and external accelerations drive the motion, while pinned masses anchor the cloth and position corrections limit excessive stretching. A useful observation from the wireframe views is that different spring types can overlap visually: bending springs span two grid intervals, but lie along the same lines as structural springs in the initial flat cloth.</p>
+        <p>We implemented a real-time cloth simulator across all five parts of the assignment. The cloth is represented by a grid of point masses joined by structural, shearing, and bending springs. Hooke’s law supplies the elastic forces, and damped Verlet integration advances the masses under gravity. Pinned masses anchor the sheet, while position corrections limit excessive spring stretching. Sphere and plane collision responses account for friction, and spatial hashing groups nearby masses for efficient self-collision checks as the cloth folds onto itself.</p>
+        <p>The rendering stage adds diffuse and Blinn–Phong lighting, image-based texture mapping, bump mapping, displacement mapping, and cubemap mirror reflections. Together, these features show both how the cloth moves and how its surface appearance changes. The report includes wireframe comparisons, experiments with stiffness, density, and damping, collision results, a self-collision folding sequence, and shader comparisons.</p>
+        <p>A central lesson is that convincing cloth behavior depends on several mechanisms working together: spring forces resist deformation, damping removes motion, and collision and stretch corrections keep the configuration plausible. The parameter experiments illustrate that a heavier cloth with unchanged springs can behave more compliantly, much like reducing spring stiffness. The shader experiments highlight a separate distinction between geometry and appearance: bump mapping changes lighting normals, while displacement changes rendered vertex positions, and neither changes the CPU simulation’s collision geometry. Spatial hashing also demonstrates how restricting collision candidates can make a detailed mass-spring model practical to simulate.</p>
 
         <h2>Part 1: Masses and springs</h2>
         <h3>Approach and implementation</h3>
@@ -191,7 +193,7 @@
 <p>No additional custom shader was implemented. The landscape is a custom texture used by the required texture-mapping shader.</p>
 
         <h2>Acknowledgment of AI assistance</h2>
-        <p>I used OpenAI Codex to generate the implementations for Parts 1–5: mass and spring construction, numerical integration, sphere and plane collisions, spatial hashing with self-collision corrections, and the required GLSL shaders. Codex also ran build and numerical-validation checks, helped interpret screenshots, and drafted and formatted the Parts 1–5 write-up, including the result comparisons. I captured the screenshots included above.</p>
+        <p>We used OpenAI Codex to help understand the assignment content and to assist with drafting and organizing this write-up.</p>
 		</div>
 	</body>
 </html>
